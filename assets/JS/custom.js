@@ -16,7 +16,7 @@
         "رقم التواصل: " + phone,
         "العنوان: " + address,
         notes ? "ملاحظات: " + notes : ""
-      ].filter(Boolean).join("\\n");
+      ].filter(Boolean).join("\n");
       window.open("https://wa.me/" + STORE_WHATSAPP + "?text=" + encodeURIComponent(message), "_blank", "noopener");
     });
 
@@ -27,7 +27,7 @@
           if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
         });
       }, { threshold: 0.12 });
-      document.querySelectorAll('.section-title,.feature,.step,.product-note,.order-box,.gallery-item').forEach(el => {
+      document.querySelectorAll('.section-title,.feature,.step,.product-note,.order-box,.gallery-item,.review-card,.review-invite').forEach(el => {
         el.classList.add('reveal'); observer.observe(el);
       });
     })();
@@ -73,6 +73,7 @@
     })();
 
 
+
 // إرسال تقييم العميل إلى واتساب للمراجعة، دون نشره تلقائياً على الموقع.
 (function () {
   const reviewForm = document.getElementById('reviewForm');
@@ -80,21 +81,33 @@
 
   reviewForm.addEventListener('submit', function (event) {
     event.preventDefault();
+
     const name = document.getElementById('reviewName').value.trim();
     const rating = document.getElementById('reviewRating').value;
     const review = document.getElementById('reviewText').value.trim();
+    const feedback = document.getElementById('reviewFeedback');
+
+    if (!name || !rating || review.length < 8) {
+      reviewForm.reportValidity();
+      return;
+    }
 
     const message = [
-      'السلام عليكم، أود إرسال رأيي عن زيت سيسا للنشر بعد المراجعة.',
+      'السلام عليكم، أود إرسال تجربتي عن زيت سيسا للمراجعة قبل النشر.',
       'الاسم: ' + name,
       'التقييم: ' + rating,
       'التجربة: ' + review
     ].join('\n');
 
-    window.open(
-      'https://wa.me/' + STORE_WHATSAPP + '?text=' + encodeURIComponent(message),
-      '_blank',
-      'noopener'
-    );
+    const whatsappUrl = 'https://wa.me/' + STORE_WHATSAPP + '?text=' + encodeURIComponent(message);
+    const whatsappWindow = window.open(whatsappUrl, '_blank');
+
+    if (whatsappWindow) {
+      feedback.textContent = 'تم تجهيز رسالتك في واتساب. راجعيها ثم اضغطي إرسال.';
+      feedback.style.display = 'block';
+    } else {
+      feedback.textContent = 'تعذر فتح واتساب تلقائياً. يمكنك السماح بالنوافذ المنبثقة ثم المحاولة مجدداً.';
+      feedback.style.display = 'block';
+    }
   });
 })();
